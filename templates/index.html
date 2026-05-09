@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <title>ប្រព័ន្ធគ្រប់គ្រងបណ្តឹង</title>
+    <link href="https://fonts.googleapis.com/css2?family=Khmer+OS+Siemreap&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Khmer OS Siemreap', sans-serif !important; font-size: 14px; }
+        body { background-color: #f0f2f5; padding: 20px; }
+        .container { max-width: 100%; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: #2c3e50; color: white; padding: 12px; border: 1px solid #ddd; }
+        td { padding: 10px; border: 1px solid #ddd; vertical-align: middle; }
+        .modal-overlay { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); overflow-y: auto; }
+        .modal-box { background: white; margin: 2% auto; padding: 20px; border-radius: 8px; width: 90%; position: relative; }
+        .btn-add { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        .btn-delete { background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align: center;">បញ្ជីបណ្តឹងបទល្មើសបច្ចេកវិទ្យា</h2>
+    <button class="btn-add" onclick="openAddModal()">+ បញ្ចូលបណ្តឹងថ្មី</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ល.រ បណ្តឹង</th>
+                <th>អត្តសញ្ញាណអ្នកប្តឹង</th>
+                <th>ថ្ងៃខែ/ម៉ោង</th>
+                <th>ប្រភេទនៃអំពើ</th>
+                <th>មន្រ្តីទទួល</th>
+                <th>ដំណើរការអង្កេត</th>
+                <th>អង្គភាពបញ្ជូន</th>
+                <th>សកម្មភាព</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in complaints %}
+            <tr>
+                <td align="center" style="font-weight:bold;">{{ row[0] }}</td>
+                <td>
+                    <span style="color: blue; font-weight: bold;">ID: {{ row[1] }}</span><br>
+                    ឈ្មោះ: {{ row[9] }} </td>
+                <td align="center">{{ row[2] }}<br>{{ row[3] }}</td>
+                <td>{{ row[4] }}</td>
+                <td>{{ row[5] }}</td>
+                <td>{{ row[6] }}</td>
+                <td>{{ row[7] }}</td>
+                <td align="center">
+                    <a href="/edit/{{ row[0] }}">កែ</a> | 
+                    <a href="/delete/{{ row[0] }}" onclick="return confirm('លុប?')">លុប</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="addModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 600px;">
+        <h3>បញ្ចូលបណ្តឹងថ្មី</h3>
+        <form action="/add" method="POST">
+            <label>រើសអត្តសញ្ញាណអ្នកប្តឹង (ចុចដើម្បីរើស):</label>
+            <input type="text" name="complainant_id" id="comp_input" onclick="openPersonModal()" readonly required placeholder="ជ្រើសរើស ID បុគ្គល..." style="width:100%; padding:10px; margin-bottom:15px;">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div><label>ថ្ងៃខែឆ្នាំ:</label><input type="date" name="date_filed" required></div>
+                <div><label>ម៉ោង:</label><input type="time" name="time_filed" required></div>
+                <input type="text" name="crime_type" placeholder="ប្រភេទនៃអំពើ">
+                <input type="text" name="officer_name" placeholder="មន្ត្រីទទួល">
+                <input type="text" name="process" placeholder="ដំណើរការអង្កេត">
+                <input type="text" name="unit" placeholder="អង្គភាពបញ្ជូន">
+                <textarea name="remarks" placeholder="ផ្សេងៗ" style="grid-column: span 2;"></textarea>
+            </div>
+            <div style="margin-top:15px; text-align:right;">
+                <button type="submit" class="btn-add">រក្សាទុក</button>
+                <button type="button" onclick="closeAddModal()" class="btn-delete">បិទ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="personModal" class="modal-overlay">
+    <div class="modal-box" style="width: 95%;">
+        <div style="display: flex; justify-content: space-between;">
+            <h3>បញ្ជីអត្តសញ្ញាណបុគ្គល</h3>
+            <button class="btn-add" onclick="document.getElementById('addPersonModal').style.display='block'">+ បន្ថែមថ្មី</button>
+        </div>
+        <table id="personTable">
+            <thead>
+                <tr style="background: #eee;">
+                    <th>ID បុគ្គល</th><th>ឈ្មោះ</th><th>ភេទ</th><th>ថ្ងៃកំណើត</th><th>ទីលំនៅ</th><th>សកម្មភាព</th>
+                </tr>
+            </thead>
+            <tbody id="personList"></tbody>
+        </table>
+        <button onclick="closePersonModal()" class="btn-delete" style="margin-top:10px;">បិទ</button>
+    </div>
+</div>
+
+<div id="addPersonModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 500px;">
+        <h3>បន្ថែមអត្តសញ្ញាណថ្មី</h3>
+        <form action="/add_person" method="POST">
+            <input type="text" name="full_name" placeholder="ឈ្មោះពេញ" required style="margin-bottom:10px;">
+            <select name="gender" style="margin-bottom:10px;"><option value="ប្រុស">ប្រុស</option><option value="ស្រី">ស្រី</option></select>
+            <input type="text" name="nationality" placeholder="ជនជាតិ" style="margin-bottom:10px;">
+            <label>ថ្ងៃខែឆ្នាំកំណើត (សម្រាប់បង្កើត ID):</label>
+            <input type="date" name="dob" required style="margin-bottom:10px;">
+            <input type="text" name="occupation" placeholder="មុខរបរ" style="margin-bottom:10px;">
+            <input type="text" name="id_card" placeholder="លេខអត្តសញ្ញាណប័ណ្ណ" style="margin-bottom:10px;">
+            <input type="text" name="phone" placeholder="លេខទូរស័ព្ទ" style="margin-bottom:10px;">
+            <textarea name="address" placeholder="ទីលំនៅ"></textarea>
+            <div style="margin-top:10px; text-align:right;">
+                <button type="submit" class="btn-add">រក្សាទុក</button>
+                <button type="button" onclick="document.getElementById('addPersonModal').style.display='none'" class="btn-delete">បិទ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openAddModal() { document.getElementById('addModal').style.display = 'block'; }
+    function closeAddModal() { document.getElementById('addModal').style.display = 'none'; }
+    function closePersonModal() { document.getElementById('personModal').style.display = 'none'; }
+
+    function openPersonModal() {
+        fetch('/get_persons').then(res => res.json()).then(data => {
+            let html = '';
+            data.forEach(p => {
+                html += `<tr>
+                    <td style="font-weight:bold; color:blue;">${p.id}</td>
+                    <td>${p.full_name}</td><td>${p.gender}</td><td>${p.dob}</td><td>${p.address}</td>
+                    <td><button type="button" onclick='selectPerson(${JSON.stringify(p)})'>រើស</button></td>
+                </tr>`;
+            });
+            document.getElementById('personList').innerHTML = html;
+            document.getElementById('personModal').style.display = 'block';
+        });
+    }
+
+    function selectPerson(p) {
+        document.getElementById('comp_input').value = p.id; // រក្សាទុកតែ ID (ឧ. PS19900101001)
+        closePersonModal();
+    }
+</script>
+</body>
+</html>

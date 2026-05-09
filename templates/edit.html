@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <title>កែសម្រួលបណ្តឹង</title>
+    <link href="https://fonts.googleapis.com/css2?family=Khmer+OS+Siemreap&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Khmer OS Siemreap', sans-serif !important; }
+        body { background-color: #f0f2f5; padding: 40px; }
+        .edit-box { max-width: 700px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        .btn-group { margin-top: 20px; display: flex; gap: 10px; }
+        .btn-save { background: #27ae60; color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; }
+        .btn-cancel { background: #e74c3c; color: white; text-decoration: none; padding: 12px 25px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+<div class="edit-box">
+    <h2 style="text-align: center;">កែសម្រួលព័ត៌មានបណ្តឹង</h2>
+    <form action="/update/{{ complaint[0] }}" method="POST">
+        <div class="form-grid">
+            <div style="grid-column: span 2;">
+                <label>ID អ្នកប្តឹង (PSxxxx):</label>
+                <input type="text" name="complainant_id" value="{{ complaint[1] }}" readonly style="background: #eee;">
+                <p style="font-size: 12px; color: #666;">* ID បុគ្គលមិនអាចកែប្រែបានទេ ដើម្បីរក្សាសុពលភាពទិន្នន័យ។</p>
+            </div>
+
+            <div><label>ថ្ងៃខែឆ្នាំ:</label><input type="date" name="date_filed" value="{{ complaint[2] }}"></div>
+            <div><label>ម៉ោង:</label><input type="time" name="time_filed" value="{{ complaint[3] }}"></div>
+            
+            <div><label>ប្រភេទនៃអំពើ:</label><input type="text" name="crime_type" value="{{ complaint[4] }}"></div>
+            <div><label>មន្ត្រីទទួល:</label><input type="text" name="officer_name" value="{{ complaint[5] }}"></div>
+            
+            <div><label>ដំណើរការអង្កេត:</label><input type="text" name="process" value="{{ complaint[6] }}"></div>
+            <div><label>អង្គភាពបញ្ជូន:</label><input type="text" name="unit" value="{{ complaint[7] }}"></div>
+
+            <div style="grid-column: span 2;">
+                <label>ផ្សេងៗ:</label>
+                <textarea name="remarks" rows="3">{{ complaint[8] }}</textarea>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn-save">រក្សាទុកការកែប្រែ</button>
+            <a href="/" class="btn-cancel">បោះបង់</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
